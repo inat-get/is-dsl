@@ -1,3 +1,6 @@
+| **EN** | [ru](README-ru.md) |
+|----------|----------|
+
 # is-dsl
 
 The `IS::DSL` module implements the **Facade** design pattern and is primarily intended
