@@ -40,7 +40,7 @@ like `instance`, which always returns the same class instance. **Lazy encapsulat
 
 ## Example
 
-```
+```ruby
 module MyLib
 
   class Report
