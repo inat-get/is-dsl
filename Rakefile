@@ -4,8 +4,8 @@ require "yard"
 RSpec::Core::RakeTask.new(:spec)
 
 YARD::Rake::YardocTask.new do |t|
-  t.files = ["lib/**/*.rb", "README.md"]
-  t.options = ["--output-dir", "doc", "--readme", "README.md"]
+  t.files = ["lib/**/*.rb", "README.md", 'README-ru.md', "coverage-badge.svg"]
+  t.options = ["--output-dir", "doc", "--readme", "README.md", '--asset', "coverage-badge.svg"]
 end
 
 task default: [:spec, :yard]
