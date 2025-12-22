@@ -3,6 +3,11 @@
 
 # is-dsl
 
+[![GitHub License](https://img.shields.io/github/license/inat-get/is-dsl)](LICENSE)
+[![Gem Version](https://badge.fury.io/rb/is-dsl.svg?icon=si%3Arubygems)](https://badge.fury.io/rb/is-dsl)
+[![Ruby](https://github.com/inat-get/is-dsl/actions/workflows/ruby.yml/badge.svg)](https://github.com/inat-get/is-dsl/actions/workflows/ruby.yml) 
+![Coverage](coverage-badge.svg)
+
 The `IS::DSL` module implements the **Facade** design pattern and is primarily intended
 for defining various kinds of **DSL (Domain Specific Language)**.
 
