@@ -6,6 +6,8 @@ module IS::DSL
     mod.const_set nm, shadow
   end
 
+  alias_method :>>, :attach_to
+
   def encapsulate src, *names, **aliases
     names.each do |nm|
       if nm[0] >= 'A' && nm[0] <= 'Z'
@@ -13,15 +15,9 @@ module IS::DSL
         const_set nm, value
         shadow.const_set nm, value
       else
-        m = src.method nm
-        define_method nm do |...|
-          m.call(...)
-        end
-        module_function nm
-        shadow.define_method nm do |...|
-          m.call(...)
-        end
-        shadow.module_function nm
+        sym = nm.to_sym
+        define_function self, src, sym, sym
+        define_function shadow, src, sym, sym
       end
     end
     aliases.each do |nm, als|
@@ -30,15 +26,9 @@ module IS::DSL
         const_set als, value
         shadow.const_set als, value
       else
-        m = src.method nm
-        define_method als do |...|
-          m.call(...)
-        end
-        module_function als
-        shadow.define_method als do |...|
-          m.call(...)
-        end
-        shadow.module_function als
+        sym = als.to_sym
+        define_function self, src, sym, nm
+        define_function shadow, src, sym, nm
       end
     end
   end
@@ -49,11 +39,8 @@ module IS::DSL
         value = fetch_const src, nm
         shadow.const_set nm, value
       else
-        m = src.method nm
-        shadow.define_method nm do |...|
-          m.call(...)
-        end
-        shadow.module_function nm
+        sym = nm.to_sym
+        define_function shadow, src, sym, sym
       end
     end
     aliases.each do |nm, als|
@@ -61,63 +48,72 @@ module IS::DSL
         value = fetch_const src, nm
         shadow.const_set als, value
       else
-        m = src.method nm
-        shadow.define_method als do |...|
-          m.call(...)
-        end
-        shadow.module_function als
+        sym = als.to_sym
+        define_function shadow, src, sym, nm
       end
     end
   end
 
   def lazy_encapsulate *names, **aliases, &block
     names.each do |nm|
-      define_method nm do |...|
-        o = block.call
-        m = o.method nm
-        m.call(...)
-      end
-      module_function nm
-      shadow.define_method nm do |...|
-        o = block.call
-        m = o.method nm
-        m.call(...)
-      end
-      shadow.module_function nm
+      sym = nm.to_sym
+      define_lazy_function self, sym, sym, &block
+      define_lazy_function shadow, sym, sym, &block
     end
     aliases.each do |nm, als|
-      define_method als do |...|
-        o = block.call
-        m = o.method nm
-        m.call(...)
-      end
-      module_function als
-      shadow.define_method als do |...|
-        o = block.call
-        m = o.method nm
-        m.call(...)
-      end
-      shadow.module_function als
+      sym = als.to_sym
+      define_lazy_function self, sym, nm, &block
+      define_lazy_function shadow, sym, nm, &block
     end
   end
 
   def shadow_lazy_encapsulate *names, **aliases, &block
     names.each do |nm|
-      shadow.define_method nm do |...|
-        o = block.call
-        m = o.method nm
-        m.call(...)
-      end
-      shadow.module_function nm
+      sym = nm.to_sym
+      define_lazy_function shadow, sym, sym, &block
     end
     aliases.each do |nm, als|
-      shadow.define_method als do |...|
-        o = block.call
-        m = o.method nm
-        m.call(...)
-      end
-      shadow.module_function als
+      sym = als.to_sym
+      define_lazy_function shadow, sym, nm, &block
     end
+  end
+
+  def encapsulate_all src
+    encapsulate_constants src
+    encapsulate_methods src
+  end
+
+  def encapsulate_constants src
+    list = if Module === src
+      src.constants false
+    else
+      src.class.constants false
+    end
+    encapsulate src, *list unless list.nil? || list.empty?
+  end
+
+  def encapsulate_methods src
+    list = src.singleton_methods false
+    encapsulate src, *list unless list.nil? || list.empty?
+  end
+
+  def shadow_encapsulate_all src
+    shadow_encapsulate_constants src
+    shadow_encapsulate_methods src
+  end
+
+  def shadow_encapsulate_constants src
+    list = if Module === src
+      src.constants false
+    else
+      src.class.constants false
+    end
+    shadow_encapsulate src, *list unless list.nil? || list.empty?
+  end
+
+  def shadow_encapsulate_methods src
+    list = src.singleton_methods false
+    shadow_encapsulate src, *list unless list.nil? || list.empty?
   end
 
   private
@@ -140,6 +136,25 @@ module IS::DSL
     else
       src.class.const_get nm
     end
+  end
+
+  def define_function mod, src, sym, src_name
+    m = src.method src_name
+    mod.define_method sym do |...|
+      m.call(...)
+    end
+    mod.module_function sym
+  end
+
+  def define_lazy_function mod, sym, src_name, &block
+    mod.define_method sym do |...|
+      @method_objects ||= {}
+      @method_objects[sym] ||= block.call
+      @method_methods ||= {}
+      @method_methods[sym] ||= @method_objects[sym].method src_name
+      @method_objects[sym].call(...)
+    end
+    mod.module_function sym
   end
 
 end
