@@ -11,6 +11,7 @@ RSpec.describe IS::DSL do
     expect(TestLib::TL::ST).to eq(42)
     expect(TestLib::LazySingleton::LT::ST).to eq(42)
     expect(TestLib::TL::TS).to eq(42)
+    expect(TestLib::Normal::TL).to eq(TestLib::TL)
   end
 
   it "methods" do

@@ -85,5 +85,7 @@ module TL
 
   shadow_encapsulate Math, :PI, :sin, :tan => :tg
 
+  self >> TestLib::Normal
+
 end
 
