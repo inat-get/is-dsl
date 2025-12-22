@@ -124,7 +124,7 @@ module IS::DSL
     else
       value = Module::new
       const_set :SHADOW, value
-      value.set_temporary_name "[shadow of #{name}]"
+      # value.set_temporary_name "[shadow of #{name}]"
       private_constant :SHADOW
       value
     end
@@ -140,21 +140,21 @@ module IS::DSL
 
   def define_function mod, src, sym, src_name
     m = src.method src_name
-    mod.define_method sym do |...|
-      m.call(...)
+    mod.define_method sym do |*args, **kwargs, &blk|
+      m.call(*args, **kwargs, &blk)
     end
-    mod.module_function sym
+    mod.send :module_function, sym
   end
 
   def define_lazy_function mod, sym, src_name, &block
-    mod.define_method sym do |...|
+    mod.define_method sym do |*args, **kwargs, &blk|
       @method_objects ||= {}
       @method_objects[sym] ||= block.call
       @method_methods ||= {}
       @method_methods[sym] ||= @method_objects[sym].method src_name
-      @method_objects[sym].call(...)
+      @method_methods[sym].call(*args, **kwargs, &blk)
     end
-    mod.module_function sym
+    mod.send :module_function, sym
   end
 
 end
